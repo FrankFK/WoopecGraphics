@@ -1,5 +1,7 @@
 # Architecture
 
+> **Geltungsbereich:** Die Core-Architektur (`Woopec.Graphics`, `Woopec.Graphics.Interface`, `Woopec.Graphics.Internal`) ist aktuell. WPF-Implementierungen sind Legacy-Referenz; das Ziel-Frontend ist `Woopec.Graphics.Avalonia` (Work in Progress). Details zum aktuellen Avalonia-Stand stehen in [003_AvaloniaMisc.md](003_AvaloniaMisc.md).
+
 Solange das hier sowieso niemanden außer mir interessiert, kann ich hier auch alles auf Deutsch schreiben.
 
 ## 1 Introduction & Goals
@@ -18,7 +20,7 @@ Daraus ergeben sich diese Haupt-Qualitätsziele:
 
 Alles soll kostenlos nutzbar sein. Wichtig ist auch, dass ein Programmiereinsteiger auf seinem Rechner alle notwendigen Dinge schnell an den Start bringen kann. Logischerweise ist C# als Programmiersprache gesetzt. 
 
-Eigentlich wäre es schön, wenn es geringe Systemvoraussetzungen für den Rechner des Anwenders gäbe. Man könnte beispielsweise fordern, dass ein funktionierender Browser ausreicht. Das war mir zu kompliziert und zu einschränkend. Darum gehe ich davon aus, dass der Anwender einen Rechner hat, auf dem er eine C# Entwicklungsumgebung einrichten kann. Schön wäre es, wenn das nicht zwingend ein Windows-Rechner sein müsste. Aktuell funktioniert es (wegen der Nutzung von WPF) aber nur auf Windows-Rechnern.
+Eigentlich wäre es schön, wenn es geringe Systemvoraussetzungen für den Rechner des Anwenders gäbe. Man könnte beispielsweise fordern, dass ein funktionierender Browser ausreicht. Das war mir zu kompliziert und zu einschränkend. Darum gehe ich davon aus, dass der Anwender einen Rechner hat, auf dem er eine C# Entwicklungsumgebung einrichten kann. Ziel ist Plattformunabhängigkeit über Avalonia; die WPF-Referenz bleibt Windows-only.
 
 ## 3 Context & Scope
 
@@ -34,7 +36,7 @@ Die wesentlichen Lösungsideen:
 
 * Die Befehle und Objekte orientieren sich stark an [Python Turtle Graphics](https://docs.python.org/3/library/turtle.html#module-turtle). Das ist für Anfänger gut geeignet.
 
-* Es soll auch möglich sein, mehrere Objekte (Turtles) auf dem Bildschirm gleichzeitig zu animieren. Das wollte ich nicht selbst implementieren und habe darum WPF benutzt. WPF funktioniert nur unter Windows. Damit man das später mal auf eine andere Technologie (vermutlich AvaloniaUI) umstellen kann, werden Woopec-Kern und Woopec-WPF gut entkoppelt.
+* Es soll auch möglich sein, mehrere Objekte (Turtles) auf dem Bildschirm gleichzeitig zu animieren. Dafür wird das UI nicht selbst implementiert, sondern über ein Frontend abstrahiert. Historisch wurde dafür WPF benutzt; heute ist Avalonia das Ziel-Frontend und WPF bleibt als Referenz. Damit Kern und Frontend entkoppelt bleiben, kommunizieren sie über `Woopec.Graphics.Interface`/`Woopec.Graphics.Internal`.
 
 * Einfaches Debuggen ist tricky:
   Der Programmieranfänger möchte eigentlich so etwas programmieren:
@@ -53,22 +55,24 @@ Die wesentlichen Lösungsideen:
 
 ### 5.1 Gesamtsystem
 
-Auf der obersten Ebene besteht das Programm des Benutzers aus dem individuellen Code des Benutzers und den beiden Libraries Woopec.WPF und Woopec.Core:
+Auf der obersten Ebene besteht das Programm des Benutzers aus dem individuellen Code des Benutzers, dem UI-agnostischen Core (`Woopec.Graphics`) und einem Frontend. Ziel-Frontend ist `Woopec.Graphics.Avalonia`; `Woopec.Wpf` ist die Legacy-Referenz:
 
 ![](Level1 (Klein).png)
 
+Das Bild stammt noch aus der WPF-Ära; architektonisch ersetzt das Frontend `Woopec.Wpf` heute `Woopec.Graphics.Avalonia` (Ziel) bzw. bleibt WPF als Referenz.
+
 Erläuterungen:
 
-| Block           | Erläuterung                                                  |
-| --------------- | ------------------------------------------------------------ |
-| Woopec.Graphics | Diese Library enthält die Klassen (z.B. `Turtle`) und Methoden (z.B. `Left`), die der User in seinem Code verwendet. Die Library erzeugt dementsprechend Änderungsbefehle für das UI, die über einen Channel an Woopec.WPF weitergegeben werden. Informationen vom UI (z.B. im UI eingegebene Texte) werden aus einem zweiten Rückkanal gelesen |
-| Woopec.WPF      | Diese Library liest die Änderungsbefehle aus dem Channel und zeigt die Änderungen in einem WPF UserControl `WoopecCanvas` an. Im UI erfasste Informationen (z.B. im UI eingegebene Texte) werden in einen Rückkanal geschrieben. |
-| C# code of user | Der C# code des Users nutzt in seinem Main Window ein UI-Control vom Typ `WoopecCanvas`, in dem die Woopec-Objekte angezeigt werden. Der Code des Benutzers muss eine Methode mit Namen `WoopecMain` enthalten. In dieser Methode (und von ihr aufgerufenen Methoden) benutzt der Anwender die Klassen (z.B. `Turtle`) und Methoden (z.B. `Left`) von Woopec.Core, um die gewünschten Grafiken zu zeichnen. |
-| Channels        | Channels zum Austausch der Daten zwischen Woopec.Graphics Library und dem Frontend |
+| Block                     | Erläuterung                                                                                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Woopec.Graphics           | Diese Library enthält die Klassen (z.B. `Turtle`) und Methoden (z.B. `Left`), die der User in seinem Code verwendet. Die Library erzeugt Änderungsbefehle für das UI, die über einen Channel an das Frontend weitergegeben werden. Informationen vom UI (z.B. im UI eingegebene Texte) werden aus einem zweiten Rückkanal gelesen. |
+| Frontend                  | Liest die Änderungsbefehle aus dem Channel und zeigt die Änderungen im UI an. Ziel-Implementierung ist `Woopec.Graphics.Avalonia`; `Woopec.Wpf` ist die Legacy-Referenz. Im UI erfasste Informationen werden in einen Rückkanal geschrieben. |
+| C# code of user           | Der C#-Code des Users nutzt in seinem Main Window/der Main View ein UI-Control, in dem die Woopec-Objekte angezeigt werden. Der Code muss eine Methode mit Namen `WoopecMain` enthalten. In dieser Methode (und von ihr aufgerufenen Methoden) benutzt der Anwender die Klassen (z.B. `Turtle`) und Methoden (z.B. `Left`) von `Woopec.Graphics`, um die gewünschten Grafiken zu zeichnen. |
+| Channels                  | Channels zum Austausch der Daten zwischen `Woopec.Graphics` und dem Frontend                                                                                                                                 |
 
 ### 5.2 Level 2
 
-Der Code besteht aus vier Blöcken:
+Der Code besteht aus den folgenden Blöcken:
 
 ```mermaid
 ---
@@ -81,12 +85,16 @@ classDiagram
   class Woopec.Graphics
   class Woopec.Graphics.Interface
   class Woopec.Graphics.Internal
+  class Woopec.Graphics.Avalonia
   class Woopec.Wpf
   Woopec.Graphics --> Woopec.Graphics.Interface
   Woopec.Graphics.Internal --> Woopec.Graphics.Interface
+  Woopec.Graphics.Avalonia --> Woopec.Graphics.Internal
   Woopec.Wpf --> Woopec.Graphics.Interface
   Woopec.Wpf --> Woopec.Graphics.Internal
 ```
+
+`Woopec.Graphics.Avalonia` ist das Ziel-Frontend (WIP); `Woopec.Wpf` ist die Legacy-Referenz. Beide implementieren die Screen-Interfaces aus `Woopec.Graphics.Internal`.
 
 Erläuterungen der Namespaces:
 
@@ -95,7 +103,7 @@ Erläuterungen der Namespaces:
 | Woopec.Graphics           | Dieser Namespace enthält die Klassen, die von Usern verwendet werden können (Turtle, Figure, Pen, etc.). Diese Klassen sind in der öffentlichen [Woopec Dokumentation](https://frank.woopec.net/woopec-docs-index.html) beschrieben |
 | Woopec.Graphics.Interface | Enthält Data Transfer Objects (DTOs), die zwischen Woopec.Graphics und dem UI ausgetauscht werden, und ein Interface zu einem logischen Screen (LowLevelScreen) an den Woopec.Graphics diese DTOs schickt bzw. von dort empfängt.<br />Woopec.Graphics nutzt nur dieses Interface und ist so vom Rest entkoppelt |
 | Woopec.Graphics.Internal  | Wie in Abschnitt 5.1 erläutert, tauscht Woopec.Graphics über Channels Informationen mit dem UI aus. Diese Logik ist hier implementiert. Hier werden auch alle Enden miteinander verknüpft. |
-| Woopec.Wpf                | Der Code, der das echte UI implementiert (mit Windows WPF).  |
+| Frontend (Avalonia/WPF)   | Frontend-Implementierungen: `Woopec.Graphics.Avalonia` ist das Ziel (WIP), `Woopec.Wpf` ist die Legacy-Referenz. Beide implementieren die Screen-Interfaces aus `Woopec.Graphics.Internal`. |
 
 
 
@@ -205,13 +213,21 @@ classDiagram
 | Block                             | Erläuterung                                                  |
 | --------------------------------- | ------------------------------------------------------------ |
 | Woopec.Graphics.Internal.Backend  | Dies ist das Backend, das  Woopec.Graphics Befehle (wie Turtle.Forward) aufnimmt und Ergebnisse (z.B. Tastatur-Input) an Woopec.Graphics zurück gibt. Für die Kommunikation mit dem Frontend werden Interfaces für Channels benutzt, die in Graphics.Internal.Communication realisiert sind. |
-| Woopec.Graphics.Internal.Frontend | Dies ist der abstrakte Teil des Frontends. Hier werden DTOs aus dem Channel gelesen und an ein Interface (`IScreenObjectWriter`) weitergegeben, das in Wpf implementiert ist. Analog wird für Wpf ein Interface bereitgestellt (`IScreenResultProducer`) bereitgestellt, an das Wpf User-Input übergeben kann. |
+| Woopec.Graphics.Internal.Frontend | Dies ist der abstrakte Teil des Frontends. Hier werden DTOs aus dem Channel gelesen und an ein Interface (`IScreenObjectWriter`) weitergegeben, das von konkreten Frontends implementiert wird (Ziel: Avalonia; Referenz: WPF). Analog wird ein Interface bereitgestellt (`IScreenResultProducer`), an das Frontends User-Input übergeben können. |
 | Woopec.Graphics.Communication     | Hier werden Frontend und Backend miteinander verknüpft.      |
 
 
-#### 5.2.4. Woopec.Wpf
+#### 5.2.4 Frontend-Implementierungen
 
-Woopec.Wpf realisiert das UI mit Windows WPF. Im folgenden Schaubild sind nur die wesentlichen Zusammenhänge visualisiert.
+Frontends implementieren die Screen-Interfaces aus `Woopec.Graphics.Internal`. Ziel-Frontend ist Avalonia; WPF ist die Legacy-Referenz.
+
+##### 5.2.4.1 Avalonia (Ziel, WIP)
+
+`Woopec.Graphics.Avalonia` realisiert das UI mit Avalonia. Es ist Work in Progress; aktuelle Experimente und offene Punkte stehen in [003_AvaloniaMisc.md](003_AvaloniaMisc.md). Wichtige Einstiegspunkte sind `Frontend.Initialize(args)`, `MainView` und `WoopecGraphicsComponent`.
+
+##### 5.2.4.2 WPF (Legacy-Referenz)
+
+`Woopec.Wpf` realisierte das UI mit Windows WPF. Der folgende Abschnitt bleibt als Referenz erhalten, wie das Frontend-Konzept ursprünglich funktionierte. Im folgenden Schaubild sind nur die wesentlichen Zusammenhänge visualisiert.
 
 ```mermaid
 ---

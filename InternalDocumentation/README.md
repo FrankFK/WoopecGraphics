@@ -1,14 +1,22 @@
 # Interne Dokumentation
 
-Startseite der internen Dokumentation. 
+Interner Einstiegspunkt für die Entwicklung.
 
-Zurzeit ist hier alles noch etwas unaufgeräumt.
+**Fokus:** Avalonia ist der primäre, aber noch unfertige Pfad. WPF ist Legacy/Referenz und zeigt, wie es bisher funktioniert hat.
 
-Zum allgemeinen Verständnis: Das [Architektur-Dokument](Architectue.md) lesen
+## Lesen zuerst
 
-Aktuell arbeite ich an einer Avalonia-Version: Stand der Dinge steht im [AvaloniaMisc-Dokument](AvaloniaMisc.md) 
+- [Architecture.md](Architecture.md): aktuelle Core-Architektur und Frontend-Verträge. WPF-Abschnitte sind als Legacy-Referenz markiert; Avalonia ist das Ziel-Frontend (WIP).
+- [003_AvaloniaMisc.md](003_AvaloniaMisc.md): aktueller Stand der Avalonia-Umstellung.
+- [AktuelleArbeit.md](AktuelleArbeit.md): geplante Aufgaben, offene Entscheidungen und Done-Liste.
 
-Generelle Infos, die ich gerne mal vergesse:
+## Regeln
 
-* Testen kann man Avalonia über das Projekt `UsingAvaloniaProject`.
-* In den Debugger-Settings dieses Projekts ist aktuell das Programm-Argument `--one_process` gesetzt. Dies sorgt dafür, dass immer alles in einem Prozess läuft, auch wenn ein Debugger attached ist. Das ist für die Programmier-Anfänger gerade nicht das gewünschte Verhalten, aber zum Debuggen des Avalonia-Codes ist das viel einfacher.
+- Neue UI-Features gehören in `Woopec.Graphics.Avalonia`.
+- WPF-Projekte (`TurtleWpf`, `UsingTurtleCanvas`, `UsingTurtleCore`, `UsingWoopec`, `TemplatePack`) nur als Referenz/Backup verwenden.
+- `Woopec.Graphics`, `Woopec.Graphics.Interface` und `Woopec.Graphics.Internal` bleiben UI-agnostisch.
+
+## Praktisch
+
+- Avalonia kann über `UsingAvaloniaProject` getestet werden.
+- In `UsingAvaloniaProject/Properties/launchSettings.json` ist aktuell `--one_process` gesetzt. Damit läuft alles in einem Prozess, auch wenn ein Debugger attached ist. Für Einsteiger ist das später nicht das gewünschte Verhalten, aber zum Debuggen des Avalonia-Codes ist es einfacher.

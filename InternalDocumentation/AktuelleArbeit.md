@@ -2,7 +2,15 @@
 Simple Graphics for C# Beginners (starting with Turtle-Graphics)
 
 
+## Wiedereinstieg
+
+- **Letzte Session:** 20.12.2026 Mit Devin-Nutzung begonnen (free Version), Agents.md Dateien angelegt, Architecture.md so geändert, dass Avalonie als aktuelles Ziel und WPF als Legacy gekennzeichnet ist.
+- **Nächster Schritt:** Aktuellen Ist-Zustand zu Avalonia evaluieren und in Architecture.md beschreiben.
+- **Offen/Blocker:** <optional; siehe auch `Planned` und `To decide`>
+
 ## Planned
+
+Nicht aktuell, das sollte ich mal aufräumen...
 
 * Hilfe-Seite mit Details zum Umgang mit mehreren Turtles
 
@@ -19,8 +27,10 @@ Simple Graphics for C# Beginners (starting with Turtle-Graphics)
 * Die Screen* Klassen prüfen, ob das nicht besser Records wären
 * ScreenLine.Width
 
-
 ## To decide
+
+Nicht aktuell, das sollte ich mal aufräumen...
+
 * Viewer-Komponente in anderer Technologie
     * Aktuell denke ich, dass Blazor der beste Weg wäre
     * Vielleicht kann man [OpenTK](https://opentk.net/resources.html) als Alternative zu WPF nutzen
@@ -36,6 +46,7 @@ Simple Graphics for C# Beginners (starting with Turtle-Graphics)
 * Benötigt man überhaupt Screen.RegisterShape? Man kann einfach die Shape-Property der Turtle setzen.
 * Figure und Pen: Methoden revidieren. Wann gibt es Property-Setter? Wann gibt es SetXy-Methoden? Analog zur Turtle-Klasse beides anbieten?
 * Vielleicht kann man eine gemeinsame Basisklasse für Pen und Form machen?
+* `TurtleSamples` enthält aktuell nur Python-Dateien (`Star.py`, `TurtleDemoByteDesign.py`), aber keine C#-Beispiele. Klären, ob eine C#-Demo ergänzt werden soll oder das Projekt aus der Solution entfernt wird.
 
 
 * Open-Data erfahrbar machen. Idee
