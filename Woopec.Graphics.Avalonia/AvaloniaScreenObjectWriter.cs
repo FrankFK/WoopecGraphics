@@ -19,11 +19,14 @@ namespace Woopec.Graphics.Avalonia
         private readonly Canvas _canvas;
         private IScreenResultProducer _screenResultProducer;    // The data entered by the user in a dialog is sent back to this object.
         private readonly CanvasLines _canvasLines;
+        private readonly CanvasFigures _canvasFigures;
 
         public AvaloniaScreenObjectWriter(Canvas canvas)
         {
             _canvas = canvas;
-            _canvasLines = new CanvasLines(new CanvasAccess(_canvas));
+            var access = new CanvasAccess(_canvas);
+            _canvasLines = new CanvasLines(access);
+            _canvasFigures = new CanvasFigures(access);
         }
 
         #region IScreenObjectWriter Implementation
@@ -52,8 +55,8 @@ namespace Woopec.Graphics.Avalonia
             else
             {
                 CanvasChildrenChange result;
-                if (screenObject is ScreenFigure)
-                    throw new NotImplementedException("Updata ScreenFigure");
+                if (screenObject is ScreenFigure figure)
+                    result = _canvasFigures.Update(figure);
                 else if (screenObject is ScreenLine)
                     result = _canvasLines.Update(screenObject as ScreenLine);
                 else
