@@ -4,8 +4,9 @@ Simple Graphics for C# Beginners (starting with Turtle-Graphics)
 
 ## Wiedereinstieg
 
-- **Letzte Session:** 20.12.2026 Mit Devin-Nutzung begonnen (free Version), Agents.md Dateien angelegt, Architecture.md so geändert, dass Avalonie als aktuelles Ziel und WPF als Legacy gekennzeichnet ist.
-- **Nächster Schritt:** Aktuellen Ist-Zustand zu Avalonia evaluieren und in Architecture.md beschreiben.
+- **Letzte Session:** 28.12.2026 Architecture.md überarbeitet: Abschnitt 5.2 (Level 2) von WPF-Bezügen befreit, „5.2 Level 3" zu 5.3 umnummeriert, 5.3.1–5.3.3 gegen den Code geprüft (Namespaces, Projektabhängigkeiten, Klassenbeziehungen) und Fehler korrigiert; 5.3.4.1 mit Ist-Stand-Diagramm, Erläuterungstabelle und Freitext zu fehlenden Teilen (Animationen, Figuren, User-Input) erstellt.
+- **Nächster Schritt:** Abschnitt 5.3.4.1 sorgfältig lesen und einfacher beschreiben — analog zur WPF-Beschreibung in 5.3.4.2.
+- **Baldiger Schritt:** ArchTests (`Woopec.Graphics.ArchTests`) um den Avalonia-Code erweitern und prüfen, ob dort noch anderer relevanter Code fehlt.
 - **Offen/Blocker:** <optional; siehe auch `Planned` und `To decide`>
 
 ## Planned
