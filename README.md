@@ -60,6 +60,10 @@ View this example for an overview of the Woopec''s current abilities:
 
 ## Quick start (for users)
 
+The Windows template uses WPF and shows a moving turtle. To draw from source on Linux, try the [Avalonia preview](#draw-with-the-avalonia-preview).
+
+### Animated turtles on Windows
+
 * Install templates
   ```
       dotnet new --install Woopec.Templates
@@ -78,6 +82,35 @@ View this example for an overview of the Woopec''s current abilities:
   ```
 
 
+### Draw with the Avalonia preview
+
+From the repository root, run `dotnet run --project UsingAvaloniaProject` with the .NET 9 SDK.
+You should see three sides of a square. Close the window, then replace just `WoopecMain` in
+[Program.cs](UsingAvaloniaProject/Program.cs) with this example and run the same command again.
+
+The preview supports straight lines drawn without animation. `IsDown` puts the pen on the canvas,
+and `Speeds.Fastest` draws each line immediately.
+
+```csharp
+public static void WoopecMain()
+{
+    var pen = new Pen { IsDown = true, Speed = Speeds.Fastest, Color = Colors.MidnightBlue };
+    const int squares = 24;
+    for (int i = 0; i < squares; i++)
+    {
+        for (int side = 0; side < 4; side++)
+        {
+            pen.Move(190);
+            pen.Rotate(90);
+        }
+        pen.Rotate(360.0 / squares);
+    }
+}
+```
+
+Each square ends where it started. Turning a little before drawing the next one makes a rosette.
+Try setting `squares` to `1`, then `8`, then `24`. Can you predict how far the pen turns between squares?
+
 ## Why use Woopec?
 
 * Learn programming visually
@@ -88,7 +121,7 @@ View this example for an overview of the Woopec''s current abilities:
 * Path to more advanced graphics
 * Woopec is not the only turtle graphics library for C#. Read the comparison: [Woopec vs Nakov Turtle Graphics](https://frank.woopec.net/woopec_docs/WoopecVsNakov.html)
 
-## Getting Started (for developers)
+## Getting Started (for WPF developers)
 
 ### Built With
 

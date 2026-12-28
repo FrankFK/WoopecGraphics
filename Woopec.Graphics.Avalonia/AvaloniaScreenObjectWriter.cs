@@ -53,7 +53,7 @@ namespace Woopec.Graphics.Avalonia
             {
                 CanvasChildrenChange result;
                 if (screenObject is ScreenFigure)
-                    throw new NotImplementedException("Updata ScreenFigure");
+                    throw new NotImplementedException("The Avalonia preview draws lines only.\nTry a Pen with IsDown = true and\nSpeed = Speeds.Fastest.");
                 else if (screenObject is ScreenLine)
                     result = _canvasLines.Update(screenObject as ScreenLine);
                 else
@@ -66,6 +66,9 @@ namespace Woopec.Graphics.Avalonia
 
         public void UpdateWithAnimation(ScreenObject screenObject)
         {
+            if (screenObject is ScreenLine)
+                throw new NotImplementedException("To draw a line without animation,\nset pen.Speed = Speeds.Fastest.");
+
             throw new NotImplementedException();
         }
         #endregion
