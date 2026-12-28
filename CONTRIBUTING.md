@@ -3,6 +3,23 @@ Contributing
 <!-- Combination of https://raw.githubusercontent.com/github/docs/main/CONTRIBUTING.md
 https://github.com/mastodon/mastodon/blob/main/CONTRIBUTING.md and https://jarv.is/notes/how-to-pull-request-fork-github/
 -->
+
+## Before you contribute
+
+Thank you for your interest in Woopec!
+
+### Avalonia development
+
+I'm currently working on the Avalonia implementation myself. Please don't submit pull requests that modify Avalonia-related code for the time being.
+
+### AI-assisted contributions
+
+Contributions from real people are very welcome, including those created with the help of AI tools.
+
+However, I expect contributors to understand the changes they submit and to review and test them personally from a developer's perspective before opening a pull request.
+
+Please don't submit AI-generated changes that you haven't personally reviewed and understood.
+
 Thank you for investing your time in contributing to our project!
 
 In this guide you will get an overview of the contribution workflow from opening an issue, creating a PR, reviewing, and merging the PR.
