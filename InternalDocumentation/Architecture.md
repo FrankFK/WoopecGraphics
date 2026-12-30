@@ -49,7 +49,7 @@ Die wesentlichen Lösungsideen:
 
   Dann möchte er mit dem Debugger durch diese Kommandos steppen und auf dem Bildschirm sehen, dass sich seine Turtle wie angegeben bewegt. 
   Der einfachste Implementierungsansatz wäre: Über ein UI-Event wird der obige Code aufgerufen, die Turtle-Befehle werden in UI-Befehle umgewandelt, und dann geht die Kontrolle wieder an das UI. Dieser Ansatz führt aber dazu, dass beim Debuggen obiger Zeilen auf dem UI *nichts passiert*, denn das UI hat noch nicht die Kontrolle zurück.
-  Darum ist das hier anders gelöst: Beim Debuggen werden zwei Prozesse gestartet: Der eine Prozess durchläuft die Turtle Kommandos und übermittelt sie über einen Channel an den zweiten Prozess. Der zweite Prozess ist der UI-Prozess. Dieser nimmt die UI-Kommandos auf und zeigt sie an.
+  Darum ist das hier anders gelöst: **Beim Debuggen werden zwei Prozesse gestartet**: Der eine Prozess durchläuft die Turtle Kommandos und übermittelt sie über einen Channel an den zweiten Prozess. Der zweite Prozess ist der UI-Prozess. Dieser nimmt die UI-Kommandos auf und zeigt sie an.
 
 ## 5 Building Block View
 
@@ -63,32 +63,31 @@ Das Bild stammt noch aus der WPF-Ära; architektonisch soll das Frontend `Woopec
 
 Erläuterungen:
 
-| Block                     | Erläuterung                                                                                                                                                                                                 |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Woopec.Graphics           | Diese Library enthält die Klassen (z.B. `Turtle`) und Methoden (z.B. `Left`), die der User in seinem Code verwendet. Die Library erzeugt Änderungsbefehle für das UI, die über einen Channel an das Frontend weitergegeben werden. Informationen vom UI (z.B. im UI eingegebene Texte) werden aus einem zweiten Rückkanal gelesen. |
-| Frontend                  | Liest die Änderungsbefehle aus dem Channel und zeigt die Änderungen im UI an. Implementierung ist `Woopec.Graphics.Avalonia` (WIP). Im UI erfasste Informationen werden in einen Rückkanal geschrieben. |
-| C# code of user           | Der C#-Code des Users nutzt in seinem Main Window/der Main View ein UI-Control, in dem die Woopec-Objekte angezeigt werden. Der Code muss eine Methode mit Namen `WoopecMain` enthalten. In dieser Methode (und von ihr aufgerufenen Methoden) benutzt der Anwender die Klassen (z.B. `Turtle`) und Methoden (z.B. `Left`) von `Woopec.Graphics`, um die gewünschten Grafiken zu zeichnen. |
-| Channels                  | Channels zum Austausch der Daten zwischen `Woopec.Graphics` und dem Frontend                                                                                                                                 |
+| Block           | Erläuterung                                                  |
+| --------------- | ------------------------------------------------------------ |
+| Woopec.Graphics | Diese Library enthält die Klassen (z.B. `Turtle`) und Methoden (z.B. `Left`), die der User in seinem Code verwendet. Die Library erzeugt Änderungsbefehle für das UI, die über einen Channel an das Frontend weitergegeben werden. Informationen vom UI (z.B. im UI eingegebene Texte) werden aus einem zweiten Rückkanal gelesen. |
+| Frontend        | Liest die Änderungsbefehle aus dem Channel und zeigt die Änderungen im UI an. Implementierung ist `Woopec.Graphics.Avalonia` (WIP). Im UI erfasste Informationen werden in einen Rückkanal geschrieben. |
+| C# code of user | Der C#-Code des Users nutzt in seinem Main Window/der Main View ein UI-Control, in dem die Woopec-Objekte angezeigt werden. Der Code muss eine Methode mit Namen `WoopecMain` enthalten. In dieser Methode (und von ihr aufgerufenen Methoden) benutzt der Anwender die Klassen (z.B. `Turtle`) und Methoden (z.B. `Left`) von `Woopec.Graphics`, um die gewünschten Grafiken zu zeichnen. |
+| Channels        | Im Debug-Modus laufen Woopec.Graphics und das Frontend in zwei separaten Prozessen. Die Channels dienen dAustausch der Daten zwischen `Woopec.Graphics` und dem Frontend. |
 
 ### 5.2 Level 2
 
 Der Code besteht aus den folgenden Blöcken:
 
 ```mermaid
----
-  config:
-    class:
-      hideEmptyMembersBox: true
----
-classDiagram
-  direction LR
-  class Woopec.Graphics
-  class Woopec.Graphics.Interface
-  class Woopec.Graphics.Internal
-  class Woopec.Graphics.Avalonia
-  Woopec.Graphics --> Woopec.Graphics.Interface
-  Woopec.Graphics.Internal --> Woopec.Graphics.Interface
-  Woopec.Graphics.Avalonia --> Woopec.Graphics.Internal
+flowchart LR
+  subgraph Woopec["Woopec"]
+    Graphics["Woopec.Graphics"]
+    Interface["Woopec.Graphics.Interface"]
+    Internal["Woopec.Graphics.Internal"]
+    Avalonia["Woopec.Graphics.Avalonia"]
+  end
+  Graphics --> Interface
+  Internal --> Interface
+  Avalonia --> Internal
+  style Woopec fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+  classDef namespaceBox fill:#bfdbfe,stroke:#1d4ed8,color:#000
+  class Graphics,Interface,Internal,Avalonia namespaceBox
 ```
 
 `Woopec.Graphics.Avalonia` ist das Frontend (WIP) und implementiert die Screen-Interfaces aus `Woopec.Graphics.Internal`.
@@ -111,29 +110,28 @@ Erläuterungen der Namespaces:
 Das Projekt Woopec.Graphics enthält die Klassen, die ein externer User benutzt, und ein bisschen Hilfs-Code.
 
 ```mermaid
----
-  config:
-    class:
-      hideEmptyMembersBox: true
----
-classDiagram
-  direction LR
-  namespace Woopec.Graphics {
-  class Graphics
-  class Graphics.Examples
-  class Graphics.Helpers
-  }
-  namespace Woopec.Graphics.Interface {
-  class Graphics.Interface.Dtos
-  class Graphics.Interface.Screen
-  }
-  Graphics.Examples --> Graphics
-  Graphics --> Graphics.Helpers
-  Graphics --> Graphics.Interface.Dtos
-  Graphics --> Graphics.Interface.Screen
-  Graphics.Helpers --> Graphics.Interface.Dtos
-  Graphics.Helpers --> Graphics
-
+flowchart LR
+  subgraph Project["Woopec.Graphics"]
+    Examples["Woopec.Graphics.Examples"]
+    Graphics["Woopec.Graphics"]
+    Helpers["Woopec.Graphics.Helpers"]
+  end
+  subgraph External["Woopec.Graphics.Interface"]
+    Dtos["Woopec.Graphics.Interface.Dtos"]
+    Screen["Woopec.Graphics.Interface.Screen"]
+  end
+  Examples --> Graphics
+  Graphics --> Helpers
+  Graphics -.-> Dtos
+  Graphics -.-> Screen
+  Helpers -.-> Dtos
+  Helpers --> Graphics
+  style Project fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+  style External fill:#f3f4f6,stroke:#6b7280,stroke-width:2px,stroke-dasharray:5 5
+  classDef ownProject fill:#bfdbfe,stroke:#1d4ed8,color:#000
+  classDef externalProject fill:#e5e7eb,stroke:#4b5563,color:#000,stroke-dasharray:5 5
+  class Examples,Graphics,Helpers ownProject
+  class Dtos,Screen externalProject
 ```
 
 Diese Namespaces gehören zum Projekt Woopec.Graphics:
@@ -151,18 +149,15 @@ Die obigen drei Namespaces nutzen ausschließlich Code aus Woopec.Graphics.Inter
 Der Namespace Woopec.Graphics.Interface entkoppelt Woopec.Graphics vom Rest des Codes.
 
 ```mermaid
----
-  config:
-    class:
-      hideEmptyMembersBox: true
----
-classDiagram
-  direction LR
-  namespace Woopec.Graphics.Interface {
-  class Graphics.Interface.Dtos
-  class Graphics.Interface.Screen
-  }
-  Graphics.Interface.Screen --> Graphics.Interface.Dtos
+flowchart LR
+  subgraph WI["Woopec.Graphics.Interface"]
+    Dtos["Woopec.Graphics.Interface.Dtos"]
+    Screen["Woopec.Graphics.Interface.Screen"]
+  end
+  Screen --> Dtos
+  style WI fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+  classDef ownProject fill:#bfdbfe,stroke:#1d4ed8,color:#000
+  class Dtos,Screen ownProject
 ```
 Es gibt zwei Unter-Namespaces:
 
@@ -180,30 +175,29 @@ Der Namespace Woopec.Graphics.Internal bildet den Kern der Funktionalität ab.
 Hier findet die Entkopplung von Backend und Frontend statt.
 
 ```mermaid
----
-  config:
-    class:
-      hideEmptyMembersBox: true
----
-classDiagram
-  direction LR
-  namespace Woopec.Graphics.Interface {
-  class Graphics.Interface.Dtos
-  class Graphics.Interface.Screen
-  }
-  namespace Woopec.Graphics.Internal {
-  class Graphics.Internal.Frontend
-  class Graphics.Internal.Communication
-  class Graphics.Internal.Backend
-  }
-  Graphics.Internal.Frontend  --> Graphics.Interface.Dtos
-  Graphics.Internal.Communication--> Graphics.Interface.Screen
-  Graphics.Internal.Communication--> Graphics.Internal.Backend
-  Graphics.Internal.Communication--> Graphics.Internal.Frontend
-  Graphics.Internal.Communication--> Graphics.Interface.Dtos
-  Graphics.Internal.Backend --> Graphics.Interface.Dtos
-  Graphics.Internal.Backend --> Graphics.Interface.Screen
-
+flowchart LR
+  subgraph WI["Woopec.Graphics.Interface"]
+    Dtos["Woopec.Graphics.Interface.Dtos"]
+    Screen["Woopec.Graphics.Interface.Screen"]
+  end
+  subgraph WInt["Woopec.Graphics.Internal"]
+    Frontend["Woopec.Graphics.Internal.Frontend"]
+    Communication["Woopec.Graphics.Internal.Communication"]
+    Backend["Woopec.Graphics.Internal.Backend"]
+  end
+  Frontend -.-> Dtos
+  Communication -.-> Screen
+  Communication --> Backend
+  Communication --> Frontend
+  Communication -.-> Dtos
+  Backend -.-> Dtos
+  Backend -.-> Screen
+  style WInt fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+  style WI fill:#f3f4f6,stroke:#6b7280,stroke-width:2px,stroke-dasharray:5 5
+  classDef ownProject fill:#bfdbfe,stroke:#1d4ed8,color:#000
+  classDef externalProject fill:#e5e7eb,stroke:#4b5563,color:#000,stroke-dasharray:5 5
+  class Frontend,Communication,Backend ownProject
+  class Dtos,Screen externalProject
 ```
 
 
@@ -223,52 +217,37 @@ Frontends implementieren die Screen-Interfaces aus `Woopec.Graphics.Internal`. Z
 `Woopec.Graphics.Avalonia` realisiert das UI mit Avalonia (C#-Markup via Avalonia.Markup.Declarative, kein XAML). Es ist Work in Progress; aktuelle Experimente und offene Punkte stehen in [003_AvaloniaMisc.md](003_AvaloniaMisc.md). Wichtige Einstiegspunkte sind `Frontend.Initialize(args)`, `MainView` und `WoopecGraphicsComponent`. Im folgenden Schaubild sind nur die wesentlichen Zusammenhänge visualisiert.
 
 ```mermaid
----
-  config:
-    class:
-      hideEmptyMembersBox: true
----
-classDiagram
-  direction LR
-  namespace Woopec.Graphics.Avalonia {
-  class Frontend {
-    Initialize(args)
-  }
-  class MainView
-  class WoopecGraphicsComponent {
-    Build()
-    DoNextTaskAndDispatchOvernextTask()
-  }
-  class AvaloniaScreenObjectWriter {
-    Update()
-    UpdateWithAnimation()
-    SetScreenResultProducer()
-    OnAnimationIsFinished
-  }
-  class ErrorWindow
-  }
-  namespace Woopec.Graphics.Avalonia.CanvasContent {
-  class CanvasLines {
-    Update(ScreenLine)
-  }
-  }
-  namespace Woopec.Graphics.Internal {
-  class Graphics.Internal.Frontend.ScreenObjectConsumer {
-    HandleNextScreenObjectAsync()
-  }
-  class Graphics.Internal.Frontend.IScreenObjectWriter
-  class Graphics.Internal.Frontend.IScreenResultProducer
-  class Graphics.Internal.Communication
-  }
-  Frontend --> MainView : creates MainWindow with
-  MainView --> WoopecGraphicsComponent : contains
-  WoopecGraphicsComponent --> AvaloniaScreenObjectWriter : creates
-  WoopecGraphicsComponent --> Graphics.Internal.Communication : creates and calls StartProgram and ConsumeNextScreenObjectAsync
-  WoopecGraphicsComponent --> Graphics.Internal.Frontend.ScreenObjectConsumer : ConsumeNextScreenObjectAsync calls HandleNextScreenObjectAsync
-  WoopecGraphicsComponent --> ErrorWindow : shows when task is faulted
-  AvaloniaScreenObjectWriter --|> Graphics.Internal.Frontend.IScreenObjectWriter : implements
-  AvaloniaScreenObjectWriter --> CanvasLines : uses for ScreenLine
-  AvaloniaScreenObjectWriter --> Graphics.Internal.Frontend.IScreenResultProducer : receives via SetScreenResultProducer
+flowchart LR
+  subgraph WA["Woopec.Graphics.Avalonia"]
+    Frontend["Frontend"]
+    MainView["MainView"]
+    WoopecGraphicsComponent["WoopecGraphicsComponent"]
+    WoopecCanvas["Canvas (_canvasForWoopec)"]
+    AvaloniaScreenObjectWriter["AvaloniaScreenObjectWriter"]
+    CanvasLines["CanvasLines"]
+  end
+  subgraph WInt["Woopec.Graphics.Internal"]
+    ScreenObjectConsumer["Graphics.Internal.Frontend.ScreenObjectConsumer"]
+    IScreenObjectWriter["Graphics.Internal.Frontend.IScreenObjectWriter"]
+    IScreenResultProducer["Graphics.Internal.Frontend.IScreenResultProducer"]
+    Communication["Graphics.Internal.Communication"]
+  end
+  Frontend -->|creates MainWindow with| MainView
+  MainView -->|contains| WoopecGraphicsComponent
+  WoopecGraphicsComponent -->|contains| WoopecCanvas
+  WoopecGraphicsComponent -->|creates and passes Canvas to| AvaloniaScreenObjectWriter
+  AvaloniaScreenObjectWriter -->|adds/removes Avalonia-Line objects from CanvasLines to Children of| WoopecCanvas
+  WoopecGraphicsComponent -.->|creates and calls StartProgram and ConsumeNextScreenObjectAsync| Communication
+  WoopecGraphicsComponent -.->|ConsumeNextScreenObjectAsync calls HandleNextScreenObjectAsync| ScreenObjectConsumer
+  AvaloniaScreenObjectWriter -.->|implements| IScreenObjectWriter
+  AvaloniaScreenObjectWriter -->|contains| CanvasLines
+  AvaloniaScreenObjectWriter -.->|receives via SetScreenResultProducer| IScreenResultProducer
+  style WA fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+  style WInt fill:#f3f4f6,stroke:#6b7280,stroke-width:2px,stroke-dasharray:5 5
+  classDef ownProject fill:#bfdbfe,stroke:#1d4ed8,color:#000
+  classDef externalProject fill:#e5e7eb,stroke:#4b5563,color:#000,stroke-dasharray:5 5
+  class Frontend,MainView,WoopecGraphicsComponent,WoopecCanvas,AvaloniaScreenObjectWriter,CanvasLines ownProject
+  class ScreenObjectConsumer,IScreenObjectWriter,IScreenResultProducer,Communication externalProject
 ```
 
 
@@ -278,10 +257,10 @@ Erläuterungen der obigen Objekte:
 | --------------------- | ------------------------------------------------------------ |
 | Frontend              | Einstiegspunkt `Frontend.Initialize(args)`. Konfiguriert die Avalonia-App (AppBuilder, FluentTheme, Dependency Injection) und erzeugt das MainWindow mit `MainView`. Titel und Fenstergröße kommen aus `Internal.Frontend.Configuration`. |
 | MainView              | `ComponentBase` (Avalonia.Markup.Declarative). Enthält nur die `WoopecGraphicsComponent`. |
-| WoopecGraphicsComponent | `ComponentBase`, der die eigentliche UI baut: ein Grid mit einem Avalonia `Canvas` (`_canvasForWoopec`). Erzeugt `AvaloniaScreenObjectWriter` und `Communication` und startet das Woopec-Programm. Sobald das Canvas sein Layout kennt (`LayoutUpdated`), startet die Consume-Loop: `ConsumeNextScreenObjectAsync()` wird per `Dispatcher.UIThread.Post` endlos weitergekettet. Schlägt ein Task fehl, wird ein `ErrorWindow`-Dialog gezeigt. |
+| WoopecGraphicsComponent | `ComponentBase`, der die eigentliche UI baut: ein Grid mit einem Avalonia `Canvas` (`_canvasForWoopec`). Erzeugt `AvaloniaScreenObjectWriter` und `Communication` und startet das Woopec-Programm. Sobald das Canvas sein Layout kennt (`LayoutUpdated`), startet die Consume-Loop: `ConsumeNextScreenObjectAsync()` wird per `Dispatcher.UIThread.Post` endlos weitergekettet. Schlägt ein Task fehl, wird ein Fehler-Dialog gezeigt. |
+| WoopecCanvas           | `Avalonia.Controls.Canvas` (Feld `_canvasForWoopec`), das einzige Kind des Grid in `Build()`. `AvaloniaScreenObjectWriter` erhält ihn per Konstruktor und wendet die von `CanvasLines` gelieferten `CanvasChildrenChange`-Elemente auf `Canvas.Children` an. |
 | AvaloniaScreenObjectWriter | Implementiert `IScreenObjectWriter`. `Update()` beherrscht aktuell nur `ScreenLine` (über `CanvasLines`); `ScreenDialog`, `ScreenNumberDialog`, `ScreenTextBlock` und `ScreenFigure` werfen `NotImplementedException`. `UpdateWithAnimation()` ist noch nicht implementiert. `SetScreenResultProducer()` speichert den Producer, es wird aber noch nichts zurückgesendet. Das Event `OnAnimationIsFinished` ist deklariert, wird aber nie ausgelöst. |
-| CanvasLines           | Verwaltet die Avalonia `Line`-Objekte des Canvas (Liste, adressiert über `ScreenLine.ID`). `Update(ScreenLine)` bildet Farbe (`ColorConverter`) und Punkte (`CanvasConverter`) ab und gibt eine `CanvasChildrenChange` zurück, die der Writer auf `Canvas.Children` anwendet. |
-| ErrorWindow           | Einfache Fehlermeldung als modaler Dialog.                  |
+| CanvasLines           | Eine Instanz dieser Klasse enthält die Woopec-Repräsentation aller Linien (Avalonia `Line`-Objekte), die im Frontend vorhanden sein sollen (Liste, adressiert über `ScreenLine.ID`). `Update(ScreenLine)` bildet Farbe (`ColorConverter`) und Punkte (`CanvasConverter`) ab und gibt eine `CanvasChildrenChange` zurück, die der Writer auf `Canvas.Children` anwendet. |
 | ScreenObjectConsumer  | (aus `Woopec.Graphics.Internal.Frontend`) Liest ScreenObjects aus dem Channel und ruft je nach `HasAnimations` `UpdateWithAnimation()` oder `Update()` am Writer auf. Objekte, die auf Animationen warten müssen, werden in `AnimationGroupsState` gepuffert, bis `AnimationOfGroupIsFinished()` sie freigibt. |
 | IScreenObjectWriter   | Interface, das `AvaloniaScreenObjectWriter` implementiert (`Update`, `UpdateWithAnimation`, `SetScreenResultProducer`, Event `OnAnimationIsFinished`). |
 | IScreenResultProducer | Interface, über das User-Input (z.B. Dialogantworten) an das Backend zurückfließt. In Avalonia zwar verdrahtet, aber noch ungenutzt. |
@@ -300,39 +279,32 @@ Erläuterungen der obigen Objekte:
 `Woopec.Wpf` realisierte das UI mit Windows WPF. Der folgende Abschnitt bleibt als Referenz erhalten, wie das Frontend-Konzept ursprünglich funktionierte. Im folgenden Schaubild sind nur die wesentlichen Zusammenhänge visualisiert.
 
 ```mermaid
----
-  config:
-    class:
-      hideEmptyMembersBox: true
----
-classDiagram
-  direction LR
-  namespace Woopec.Wpf {
-  class WoopecCanvas.xaml.cs
-  class WpfScreenObjectWriter {
-    delegate OnAnimationFinished
-    Update()
-    UpdateWithAnimation()
-  }
-  class CanvasLines
-  }
-  namespace Woopec.Graphics.Internal {
-  class Graphics.Internal.Frontend.ScreenObjectConsumer {
-    HandleNextScreenObjectAsync()
-    AnimationOfGroupIsFinished()
-  }
-  class Graphics.Internal.Frontend.IScreenObjectWriter
-  class Graphics.Internal.Frontend.IScreenResultProducer
-  class Graphics.Internal.Communication
-  }
-  WoopecCanvas.xaml.cs --> Graphics.Internal.Communication : uses
-  WoopecCanvas.xaml.cs --> WpfScreenObjectWriter : uses
-  WoopecCanvas.xaml.cs --> Graphics.Internal.Frontend.ScreenObjectConsumer : Call HandleNextScreenObjectAsync to care about next object
-  WpfScreenObjectWriter --|> Graphics.Internal.Frontend.IScreenObjectWriter : implements
-  WpfScreenObjectWriter --> Graphics.Internal.Frontend.IScreenResultProducer : sends user input to
-  WpfScreenObjectWriter -- Graphics.Internal.Frontend.ScreenObjectConsumer : OnAnimationFinished is set to AnimationOfGroupIsFinished
-  CanvasLines --> WpfScreenObjectWriter : calls OnAnimationFinished when line is completed
-  WoopecCanvas.xaml.cs --> CanvasLines : contains
+flowchart LR
+  subgraph WW["Woopec.Wpf"]
+    WoopecCanvas["WoopecCanvas.xaml.cs"]
+    WpfScreenObjectWriter["WpfScreenObjectWriter"]
+    CanvasLines["CanvasLines"]
+  end
+  subgraph WInt["Woopec.Graphics.Internal"]
+    ScreenObjectConsumer["Graphics.Internal.Frontend.ScreenObjectConsumer"]
+    IScreenObjectWriter["Graphics.Internal.Frontend.IScreenObjectWriter"]
+    IScreenResultProducer["Graphics.Internal.Frontend.IScreenResultProducer"]
+    Communication["Graphics.Internal.Communication"]
+  end
+  WoopecCanvas -.->|uses| Communication
+  WoopecCanvas -->|uses| WpfScreenObjectWriter
+  WoopecCanvas -.->|Call HandleNextScreenObjectAsync to care about next object| ScreenObjectConsumer
+  WpfScreenObjectWriter -.->|implements| IScreenObjectWriter
+  WpfScreenObjectWriter -.->|sends user input to| IScreenResultProducer
+  WpfScreenObjectWriter -.->|OnAnimationFinished is set to AnimationOfGroupIsFinished| ScreenObjectConsumer
+  CanvasLines -->|calls OnAnimationFinished when line is completed| WpfScreenObjectWriter
+  WoopecCanvas -->|contains| CanvasLines
+  style WW fill:#dbeafe,stroke:#2563eb,stroke-width:2px
+  style WInt fill:#f3f4f6,stroke:#6b7280,stroke-width:2px,stroke-dasharray:5 5
+  classDef ownProject fill:#bfdbfe,stroke:#1d4ed8,color:#000
+  classDef externalProject fill:#e5e7eb,stroke:#4b5563,color:#000,stroke-dasharray:5 5
+  class WoopecCanvas,WpfScreenObjectWriter,CanvasLines ownProject
+  class ScreenObjectConsumer,IScreenObjectWriter,IScreenResultProducer,Communication externalProject
 ```
 
 
@@ -347,6 +319,37 @@ Erläuterungen der obigen Objekte:
 |                       |                                                              |
 
 ## 6 Runtime View
+
+### 6.1 Ablauf: Eine Linie wird im Avalonia-Frontend angezeigt
+
+```mermaid
+sequenceDiagram
+    actor UserCode as Woopec-Programm<br/>(Turtle/Pen, z.B. turtle.Forward)
+    participant Backend as Woopec.Graphics.Internal.Backend<br/>(LowLevelScreen, ScreenObjectProducer)
+    participant Channel as Channel
+    participant Comm as Woopec.Graphics.Internal.Communication<br/>(Communication)
+    participant FrontendInt as Woopec.Graphics.Internal.Frontend<br/>(ScreenObjectConsumer)
+    participant Avalonia as Woopec.Graphics.Avalonia<br/>(WoopecGraphicsComponent, AvaloniaScreenObjectWriter,<br/>CanvasLines, Canvas)
+
+    UserCode->>Backend: CreateLine() (für ID)
+    UserCode->>Backend: DrawLine(ScreenLine-DTO)
+    Backend->>Channel: TryWrite(ScreenLine)
+    loop Consume-Loop auf dem UI-Thread
+        Avalonia->>Comm: ConsumeNextScreenObjectAsync()
+        Comm->>FrontendInt: HandleNextScreenObjectAsync()
+        FrontendInt->>Channel: ReadAsync()
+        Channel-->>FrontendInt: ScreenLine-DTO
+        FrontendInt->>FrontendInt: ObjectIsWritable()? (AnimationGroupsState)
+        FrontendInt->>Avalonia: Update(ScreenLine) bzw. UpdateWithAnimation()
+        Avalonia->>Avalonia: CanvasLines.Update() → CanvasChildrenChange
+        Avalonia->>Avalonia: UpdateCanvasChildren() → Canvas.Children.Add(Line)
+    end
+```
+
+- Der Producer läuft auf einem eigenen Thread (`screenObjectProducingThread` in `Communication.StartProgram`); im Debug-Modus wird stattdessen ein zweiter Prozess gestartet und die Objekte laufen per Pipe durch den Channel (`ScreenObjectChannelWithinProcess` bzw. `ScreenObjectChannelInServerProcess`/`InClientProcess`).
+- `ObjectIsWritable()` puffert Objekte, die auf laufende Animationen warten müssen, in `AnimationGroupsState`, bis `AnimationOfGroupIsFinished()` sie freigibt.
+- Der Loop wird von `WoopecGraphicsComponent` per `Dispatcher.UIThread.Post` endlos weitergekettet; er startet, sobald das Canvas sein Layout kennt (`LayoutUpdated`).
+- **Aktueller Stand Avalonia:** `AvaloniaScreenObjectWriter.Update()` behandelt nur `ScreenLine`; `UpdateWithAnimation()` ist nicht implementiert. ScreenObjects mit `HasAnimations` (z.B. animierte `turtle.forward`-Linien) können daher noch nicht gezeichnet werden.
 
 ## 7 Deployment View
 

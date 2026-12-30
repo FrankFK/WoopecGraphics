@@ -4,8 +4,8 @@ Simple Graphics for C# Beginners (starting with Turtle-Graphics)
 
 ## Wiedereinstieg
 
-- **Letzte Session:** 28.12.2026 Architecture.md überarbeitet: Abschnitt 5.2 (Level 2) von WPF-Bezügen befreit, „5.2 Level 3" zu 5.3 umnummeriert, 5.3.1–5.3.3 gegen den Code geprüft (Namespaces, Projektabhängigkeiten, Klassenbeziehungen) und Fehler korrigiert; 5.3.4.1 mit Ist-Stand-Diagramm, Erläuterungstabelle und Freitext zu fehlenden Teilen (Animationen, Figuren, User-Input) erstellt.
-- **Nächster Schritt:** Abschnitt 5.3.4.1 sorgfältig lesen und einfacher beschreiben — analog zur WPF-Beschreibung in 5.3.4.2.
+- **Letzte Session:** 30.12.2026 Abschnitt 5.3.4.1 (Avalonia) gegen den Code geprüft und vereinfacht: `WoopecCanvas` (`Avalonia.Controls.Canvas`/`_canvasForWoopec`) als eigener Knoten, `CanvasLines` in den `Woopec.Graphics.Avalonia`-Kasten gezogen (Unternamespace für Architekturbeschreibung unwichtig), `ErrorWindow` weggelassen, Kantenbeschriftungen korrigiert (`contains`, `adds/removes Avalonia-Line objects from CanvasLines to Children of`). Abschnitt 6 (Runtime View) neu befüllt: Sequence-Diagramm „Ablauf: Eine Linie wird im Avalonia-Frontend angezeigt" mit Lanes Woopec-Programm, Internal.Backend, Channel, Internal.Communication, Internal.Frontend, Woopec.Graphics.Avalonia.
+- **Nächster Schritt:** Animation der Linien im Avalonia-Frontend angehen (`UpdateWithAnimation()` ist noch nicht implementiert, `OnAnimationIsFinished` wird nie ausgelöst; Ansätze in [003_AvaloniaMisc.md](003_AvaloniaMisc.md)).
 - **Baldiger Schritt:** ArchTests (`Woopec.Graphics.ArchTests`) um den Avalonia-Code erweitern und prüfen, ob dort noch anderer relevanter Code fehlt.
 - **Offen/Blocker:** <optional; siehe auch `Planned` und `To decide`>
 
