@@ -4,10 +4,10 @@ Simple Graphics for C# Beginners (starting with Turtle-Graphics)
 
 ## Wiedereinstieg
 
-- **Letzte Session:** 30.12.2026 Abschnitt 5.3.4.1 (Avalonia) gegen den Code geprüft und vereinfacht: `WoopecCanvas` (`Avalonia.Controls.Canvas`/`_canvasForWoopec`) als eigener Knoten, `CanvasLines` in den `Woopec.Graphics.Avalonia`-Kasten gezogen (Unternamespace für Architekturbeschreibung unwichtig), `ErrorWindow` weggelassen, Kantenbeschriftungen korrigiert (`contains`, `adds/removes Avalonia-Line objects from CanvasLines to Children of`). Abschnitt 6 (Runtime View) neu befüllt: Sequence-Diagramm „Ablauf: Eine Linie wird im Avalonia-Frontend angezeigt" mit Lanes Woopec-Programm, Internal.Backend, Channel, Internal.Communication, Internal.Frontend, Woopec.Graphics.Avalonia.
-- **Nächster Schritt:** Animation der Linien im Avalonia-Frontend angehen (`UpdateWithAnimation()` ist noch nicht implementiert, `OnAnimationIsFinished` wird nie ausgelöst; Ansätze in [003_AvaloniaMisc.md](003_AvaloniaMisc.md)).
+- **Letzte Session:** Avalonia-Linienanimationen sind implementiert: `CanvasLines.UpdateWithAnimation()` baut eine `Avalonia.Animation.Animation` (Keyframes auf `Line.EndPoint`) und startet sie mit `RunAsync()`; der `Task` reist als `AnimationTask` in `CanvasChildrenChange` mit, `AvaloniaScreenObjectWriter.SignalAnimationFinishedAsync()` awaited ihn und löst `OnAnimationIsFinished` aus (läuft automatisch in `consumer.AnimationOfGroupIsFinished` via `CommunicationBroker`). Doku nachgezogen: `Architecture.md` (5.3.4.1, 6.1, Animations-Rückmeldung), `UsingAvaloniaProject/README.md` + `InternalDocumentation/README.md` (launchSettings-Profile `Debug (one process)` / `User mode (two processes)`).
+- **Nächster Schritt:** `ScreenFigure`-Unterstützung im Avalonia-Frontend (Äquivalent zu WPF-`CanvasPathes`: `Update()` + `UpdateWithAnimation()` für Figuren, inkl. Rotation). `ScreenFigure` wirft aktuell `NotImplementedException`.
 - **Baldiger Schritt:** ArchTests (`Woopec.Graphics.ArchTests`) um den Avalonia-Code erweitern und prüfen, ob dort noch anderer relevanter Code fehlt.
-- **Offen/Blocker:** <optional; siehe auch `Planned` und `To decide`>
+- **Offen/Blocker:** Bekannter offener Punkt: Wenn eine `RunAsync`-Animation faulted, completed der Task nicht — die Animations-Queue im `ScreenObjectConsumer` würde dann blockieren (bisher nicht beobachtet). <optional; siehe auch `Planned` und `To decide`>
 
 ## Planned
 
