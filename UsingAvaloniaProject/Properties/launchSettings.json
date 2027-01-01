@@ -1,8 +1,11 @@
 {
   "profiles": {
-    "UsingAvaloniaProject": {
+    "Debug (one process)": {
       "commandName": "Project",
       "commandLineArgs": "--one_process"
+    },
+    "User mode (two processes)": {
+      "commandName": "Project"
     }
   }
 }

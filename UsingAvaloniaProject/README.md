@@ -24,6 +24,11 @@ Alternativ:
 dotnet run --project UsingAvaloniaProject
 ```
 
-## Hinweis
+## Hinweis: `--one_process` in `launchSettings.json`
 
-`Properties/launchSettings.json` enthält aktuell `--one_process`. Damit läuft die Ausgabe in einem Prozess, auch wenn ein Debugger attached ist. Für Einsteiger ist das später nicht das gewünschte Verhalten, aber zum Debuggen des Avalonia-Codes ist es einfacher.
+`Properties/launchSettings.json` enthält zwei Startprofile:
+
+- **`Debug (one process)`** (mit `--one_process`): Frontend und Backend laufen in **einem** Prozess. Breakpoints in beiden Teilen greifen — das ist der richtige Modus zum Debuggen des Avalonia-Codes.
+- **`User mode (two processes)`** (ohne Parameter): **Normalverhalten** — das Programm startet für die Ausgabe einen zweiten Prozess. Genau dieses Verhalten muss getestet werden, wenn man das Programm aus Nutzersicht prüft (z. B. Animationsreihenfolge, Channel-Kommunikation).
+
+Faustregel: Beim Debuggen des Avalonia-Codes das erste Profil wählen, für Tests aus Nutzersicht das zweite. Vor dem ersten Release an Einsteiger sollte `--one_process` aus dem Standardprofil entfernt werden.

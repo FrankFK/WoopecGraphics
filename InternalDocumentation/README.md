@@ -19,4 +19,4 @@ Interner Einstiegspunkt für die Entwicklung.
 ## Praktisch
 
 - Avalonia kann über `UsingAvaloniaProject` getestet werden.
-- In `UsingAvaloniaProject/Properties/launchSettings.json` ist aktuell `--one_process` gesetzt. Damit läuft alles in einem Prozess, auch wenn ein Debugger attached ist. Für Einsteiger ist das später nicht das gewünschte Verhalten, aber zum Debuggen des Avalonia-Codes ist es einfacher.
+- `UsingAvaloniaProject/Properties/launchSettings.json` hat zwei Profile: `Debug (one process)` mit `--one_process` (alles in einem Prozess, nur für Debugging) und `User mode (two processes)` ohne Parameter (**Normalverhalten**: zweiter Prozess für die Ausgabe). Für Tests aus Nutzersicht immer das `User mode`-Profil wählen — Details in `../UsingAvaloniaProject/README.md`.

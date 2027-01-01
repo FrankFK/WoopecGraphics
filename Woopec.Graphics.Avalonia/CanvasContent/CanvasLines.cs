@@ -32,7 +32,7 @@ namespace Woopec.Graphics.Avalonia.CanvasContent
             return new(CanvasOperation.Add, line);
         }
 
-        public CanvasChildrenChange UpdateWithAnimation(ScreenLine screenLine, AnimationIsFinished finishedEvent)
+        public CanvasChildrenChange UpdateWithAnimation(ScreenLine screenLine)
         {
             var line = CreateLine(screenLine);
 
@@ -62,13 +62,9 @@ namespace Woopec.Graphics.Avalonia.CanvasContent
             avaloniaAnimation.Children.Add(keyFrame1);
             avaloniaAnimation.Children.Add(keyFrame2);
 
-            // Wiring up finishedEvent comes later. Note: style-based animations have no completion callback; for that we will need RunAsync instead.
-            // avaloniaAnimation.Easing = new MyEasing("line1");
-
-            // "Trick" from repos\Avalonia\tests\Avalonia.Base.UnitTests\Styling\StyleTests.cs: Adding the animation to a Style starts it automatically once the line is styled (on Children.Add).
-            var style = new Style(x => x.OfType<Line>());
-            style.Animations.Add(avaloniaAnimation);
-            line.Styles.Add(style);
+            // RunAsync starts the animation imperatively and returns a Task that completes when the animation finishes.
+            // (Style-based animations via style.Animations have no completion callback.)
+            var animationTask = avaloniaAnimation.RunAsync(line);
 
 
 
@@ -91,7 +87,7 @@ namespace Woopec.Graphics.Avalonia.CanvasContent
             line.BeginAnimation(Line.Y2Property, lineYAnimation);   // We do not use HandoffBehavior.Compose, therefore we hopefully do not have to reset the animation to null (as described in https://docs.microsoft.com/de-de/dotnet/desktop/wpf/graphics-multimedia/animation-tips-and-tricks?view=netframeworkdesktop-4.8)
             */
 
-            return new(CanvasOperation.Add, line);
+            return new(CanvasOperation.Add, line, animationTask);
         }
 
 

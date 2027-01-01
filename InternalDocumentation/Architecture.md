@@ -241,6 +241,7 @@ flowchart LR
   WoopecGraphicsComponent -.->|ConsumeNextScreenObjectAsync calls HandleNextScreenObjectAsync| ScreenObjectConsumer
   AvaloniaScreenObjectWriter -.->|implements| IScreenObjectWriter
   AvaloniaScreenObjectWriter -->|contains| CanvasLines
+  AvaloniaScreenObjectWriter -.->|AnimationTask completed, raises OnAnimationIsFinished, wired to AnimationOfGroupIsFinished| ScreenObjectConsumer
   AvaloniaScreenObjectWriter -.->|receives via SetScreenResultProducer| IScreenResultProducer
   style WA fill:#dbeafe,stroke:#2563eb,stroke-width:2px
   style WInt fill:#f3f4f6,stroke:#6b7280,stroke-width:2px,stroke-dasharray:5 5
@@ -257,19 +258,21 @@ Erläuterungen der obigen Objekte:
 | --------------------- | ------------------------------------------------------------ |
 | Frontend              | Einstiegspunkt `Frontend.Initialize(args)`. Konfiguriert die Avalonia-App (AppBuilder, FluentTheme, Dependency Injection) und erzeugt das MainWindow mit `MainView`. Titel und Fenstergröße kommen aus `Internal.Frontend.Configuration`. |
 | MainView              | `ComponentBase` (Avalonia.Markup.Declarative). Enthält nur die `WoopecGraphicsComponent`. |
-| WoopecGraphicsComponent | `ComponentBase`, der die eigentliche UI baut: ein Grid mit einem Avalonia `Canvas` (`_canvasForWoopec`). Erzeugt `AvaloniaScreenObjectWriter` und `Communication` und startet das Woopec-Programm. Sobald das Canvas sein Layout kennt (`LayoutUpdated`), startet die Consume-Loop: `ConsumeNextScreenObjectAsync()` wird per `Dispatcher.UIThread.Post` endlos weitergekettet. Schlägt ein Task fehl, wird ein Fehler-Dialog gezeigt. |
+| WoopecGraphicsComponent | `ComponentBase`, der die eigentliche UI baut: ein Grid mit einem Avalonia `Canvas` (`_canvasForWoopec`). Erzeugt `AvaloniaScreenObjectWriter` und `Communication` und startet das Woopec-Programm. Sobald das Canvas sein Layout kennt (`LayoutUpdated`), startet die Consume-Loop: `ConsumeNextScreenObjectAsync()` wird per `Dispatcher.UIThread.Post` endlos weitergekettet. |
 | WoopecCanvas           | `Avalonia.Controls.Canvas` (Feld `_canvasForWoopec`), das einzige Kind des Grid in `Build()`. `AvaloniaScreenObjectWriter` erhält ihn per Konstruktor und wendet die von `CanvasLines` gelieferten `CanvasChildrenChange`-Elemente auf `Canvas.Children` an. |
-| AvaloniaScreenObjectWriter | Implementiert `IScreenObjectWriter`. `Update()` beherrscht aktuell nur `ScreenLine` (über `CanvasLines`); `ScreenDialog`, `ScreenNumberDialog`, `ScreenTextBlock` und `ScreenFigure` werfen `NotImplementedException`. `UpdateWithAnimation()` ist noch nicht implementiert. `SetScreenResultProducer()` speichert den Producer, es wird aber noch nichts zurückgesendet. Das Event `OnAnimationIsFinished` ist deklariert, wird aber nie ausgelöst. |
-| CanvasLines           | Eine Instanz dieser Klasse enthält die Woopec-Repräsentation aller Linien (Avalonia `Line`-Objekte), die im Frontend vorhanden sein sollen (Liste, adressiert über `ScreenLine.ID`). `Update(ScreenLine)` bildet Farbe (`ColorConverter`) und Punkte (`CanvasConverter`) ab und gibt eine `CanvasChildrenChange` zurück, die der Writer auf `Canvas.Children` anwendet. |
+| AvaloniaScreenObjectWriter | Implementiert `IScreenObjectWriter`. Die Methoden `Update()` und `UpdateWithAnimation()` beherrschen aktuell nur `ScreenLine` - Objekte, die anderen kommen später. Bei `UpdateWithAnimation()` wird nach dem Einfügen des Elements `result.AnimationTask` awaited (`SignalAnimationFinishedAsync`) und danach das Event `OnAnimationIsFinished` ausgelöst — der `CommunicationBroker` hat es bereits mit `ScreenObjectConsumer.AnimationOfGroupIsFinished` verdrahtet. `SetScreenResultProducer()` speichert den Producer, es wird aber noch nichts zurückgesendet. |
+| CanvasLines           | Eine Instanz dieser Klasse enthält die Woopec-Repräsentation aller Linien (Avalonia `Line`-Objekte), die im Frontend vorhanden sein sollen (Liste, adressiert über `ScreenLine.ID`). `Update(ScreenLine)` bildet Farbe (`ColorConverter`) und Punkte (`CanvasConverter`) ab und gibt eine `CanvasChildrenChange` zurück, die der Writer auf `Canvas.Children` anwendet. `UpdateWithAnimation(ScreenLine)` baut zusätzlich eine `Avalonia.Animation.Animation`, startet sie mit `RunAsync(line)` und liefert den resultierenden `Task` als `AnimationTask` in der `CanvasChildrenChange`. Der Task completed, wenn die Animation endet. |
 | ScreenObjectConsumer  | (aus `Woopec.Graphics.Internal.Frontend`) Liest ScreenObjects aus dem Channel und ruft je nach `HasAnimations` `UpdateWithAnimation()` oder `Update()` am Writer auf. Objekte, die auf Animationen warten müssen, werden in `AnimationGroupsState` gepuffert, bis `AnimationOfGroupIsFinished()` sie freigibt. |
 | IScreenObjectWriter   | Interface, das `AvaloniaScreenObjectWriter` implementiert (`Update`, `UpdateWithAnimation`, `SetScreenResultProducer`, Event `OnAnimationIsFinished`). |
 | IScreenResultProducer | Interface, über das User-Input (z.B. Dialogantworten) an das Backend zurückfließt. In Avalonia zwar verdrahtet, aber noch ungenutzt. |
 | Communication         | (aus `Woopec.Graphics.Internal.Communication`) `StartProgram()` startet den Woopec-Code im Ein- oder Zwei-Prozess-Modus (Debugging); `ConsumeNextScreenObjectAsync()` delegiert an den `ScreenObjectConsumer`. |
 
+**Animations-Rückmeldung:** Wenn `UpdateWithAnimation()` eine animierte `ScreenLine` zeichnet, startet `CanvasLines` eine `Avalonia.Animation.Animation` per `RunAsync()` und liefert den Task als `AnimationTask` in der `CanvasChildrenChange`. `AvaloniaScreenObjectWriter` awaitet diesen Task (`SignalAnimationFinishedAsync`) und löst danach `OnAnimationIsFinished` aus. Dieses Event ist im `CommunicationBroker` fest mit `ScreenObjectConsumer.AnimationOfGroupIsFinished()` verdrahtet — der Consumer erfährt so, dass die Animation beendet ist, und kann Objekte freigeben, die auf sie gewartet haben.
+
 
 **Noch nicht vorhanden (Vergleich mit der WPF-Referenz):**
 
-- **Animationen:** `UpdateWithAnimation()` ist nicht implementiert und `OnAnimationIsFinished` wird nie ausgelöst — die Verkabelung ist in `WoopecGraphicsComponent` sogar auskommentiert (TODO). ScreenObjects mit `HasAnimations` können daher nicht gezeichnet werden; es fehlen animierte Linien (`turtle.forward`), `WaitForCompletedMovementOf` und alles, was von der Animationsreihenfolge abhängt. Mögliche Ansätze (Keyframe-Animationen, `IsAnimated`-Polling, eigene Ease-Klasse) stehen in [003_AvaloniaMisc.md](003_AvaloniaMisc.md).
+- **Animationen (teilweise):** Animierte `ScreenLine`-Objekte (`turtle.forward`) werden jetzt gezeichnet: `CanvasLines.UpdateWithAnimation()` startet eine `Avalonia.Animation.Animation` per `RunAsync()` und `AvaloniaScreenObjectWriter` meldet das Ende über `OnAnimationIsFinished` → `AnimationOfGroupIsFinished()` zurück an den Consumer. Damit funktioniert auch die Queue-Logik (`AnimationGroupsState`, `WaitForCompletedMovementOf`). Noch offen: animierte `ScreenFigure` (`ScreenFigure`-Animationen werfen `NotImplementedException`), und falls eine Animation faulted, hängt der `RunAsync`-Task — die Queue würde dann blockieren (bisher nicht beobachtet).
 - **Figuren:** Es gibt kein Äquivalent zu `CanvasPathes` — `ScreenFigure` (u.a. Füllungen und Turtle-Shapes) wird nicht unterstützt.
 - **User-Input:** Keine Dialoge für `ScreenDialog`/`ScreenNumberDialog` (Äquivalente zu `TextInputWindow`/`NumberInputWindow`) und kein `ScreenTextBlock` (für `Screen.WriteText`, vgl. `TextBlockConverter`). Der `IScreenResultProducer` ist verdrahtet, aber es sendet noch nichts.
 - **Diverses:** `WoopecGraphicsComponentDataService` ist nur ein DI-Beispiel/Platzhalter, `App.cs` ist faktisch leer.
@@ -341,15 +344,20 @@ sequenceDiagram
         Channel-->>FrontendInt: ScreenLine-DTO
         FrontendInt->>FrontendInt: ObjectIsWritable()? (AnimationGroupsState)
         FrontendInt->>Avalonia: Update(ScreenLine) bzw. UpdateWithAnimation()
-        Avalonia->>Avalonia: CanvasLines.Update() → CanvasChildrenChange
+        Avalonia->>Avalonia: CanvasLines.Update()/UpdateWithAnimation() → CanvasChildrenChange (ggf. mit AnimationTask)
         Avalonia->>Avalonia: UpdateCanvasChildren() → Canvas.Children.Add(Line)
+        opt animiertes Objekt
+            Avalonia->>Avalonia: await AnimationTask (RunAsync) → OnAnimationIsFinished
+            Avalonia->>FrontendInt: AnimationOfGroupIsFinished() (via CommunicationBroker)
+            FrontendInt->>FrontendInt: AnimationGroupsState gibt wartende Objekte frei
+        end
     end
 ```
 
 - Der Producer läuft auf einem eigenen Thread (`screenObjectProducingThread` in `Communication.StartProgram`); im Debug-Modus wird stattdessen ein zweiter Prozess gestartet und die Objekte laufen per Pipe durch den Channel (`ScreenObjectChannelWithinProcess` bzw. `ScreenObjectChannelInServerProcess`/`InClientProcess`).
 - `ObjectIsWritable()` puffert Objekte, die auf laufende Animationen warten müssen, in `AnimationGroupsState`, bis `AnimationOfGroupIsFinished()` sie freigibt.
 - Der Loop wird von `WoopecGraphicsComponent` per `Dispatcher.UIThread.Post` endlos weitergekettet; er startet, sobald das Canvas sein Layout kennt (`LayoutUpdated`).
-- **Aktueller Stand Avalonia:** `AvaloniaScreenObjectWriter.Update()` behandelt nur `ScreenLine`; `UpdateWithAnimation()` ist nicht implementiert. ScreenObjects mit `HasAnimations` (z.B. animierte `turtle.forward`-Linien) können daher noch nicht gezeichnet werden.
+- **Aktueller Stand Avalonia:** `Update()` und `UpdateWithAnimation()` behandeln `ScreenLine` (animiert per `Avalonia.Animation.Animation.RunAsync`, Abschluss signalisiert über `OnAnimationIsFinished`). `ScreenFigure`-Animationen, Dialoge und `ScreenTextBlock` sind noch nicht implementiert.
 
 ## 7 Deployment View
 

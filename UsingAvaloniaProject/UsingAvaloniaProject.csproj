@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -11,5 +11,7 @@
     <ProjectReference Include="..\Woopec.Graphics.Avalonia\Woopec.Graphics.Avalonia.csproj" />
     <ProjectReference Include="..\Woopec.Graphics\Woopec.Graphics.csproj" />
   </ItemGroup>
+
+  <ProjectExtensions><VisualStudio><UserProperties properties_4launchsettings_1json__JsonSchema="https://acp-protocol.dev/schemas/v1/config.schema.json" /></VisualStudio></ProjectExtensions>
 
 </Project>

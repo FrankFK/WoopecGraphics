@@ -1,4 +1,5 @@
-﻿using Woopec.Graphics.Avalonia.CanvasContent;
+﻿using System.Threading.Tasks;
+using Woopec.Graphics.Avalonia.CanvasContent;
 using Woopec.Graphics.Interface.Dtos;
 using Woopec.Graphics.Internal.Frontend;
 
@@ -74,17 +75,30 @@ namespace Woopec.Graphics.Avalonia
             {
                 CanvasChildrenChange result;
                 if (screenObject is ScreenLine)
-                    result = _canvasLines.UpdateWithAnimation(screenObject as ScreenLine, OnAnimationIsFinished);
+                    result = _canvasLines.UpdateWithAnimation(screenObject as ScreenLine);
                 else if (screenObject is ScreenFigure)
                     throw new NotImplementedException("UpdateWithAnimation ScreenFigure");
                 else
                     throw new ArgumentOutOfRangeException(nameof(screenObject), "Parameter has wrong type");
 
                 UpdateCanvasChildren(result);
+
+                if (result.AnimationTask is Task animationTask)
+                    // Fire-and-forget: The animation keeps running while the consumer reads the next object.
+                    // The discard "_ =" makes clear that we intentionally do not await the returned task here.
+                    _ = SignalAnimationFinishedAsync(animationTask, screenObject.GroupID, screenObject.ID);
             }
         }
         #endregion
 
+
+        // Awaits the animation task and raises OnAnimationIsFinished once the animation is done.
+        // Called on the UI thread, so the continuation after await runs on the UI thread as well.
+        private async Task SignalAnimationFinishedAsync(Task animationTask, int groupId, int objectId)
+        {
+            await animationTask;
+            OnAnimationIsFinished?.Invoke(groupId, objectId);
+        }
 
         private void UpdateCanvasChildren(CanvasChildrenChange change)
         {
