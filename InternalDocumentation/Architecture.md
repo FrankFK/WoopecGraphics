@@ -220,34 +220,32 @@ Frontends implementieren die Screen-Interfaces aus `Woopec.Graphics.Internal`. Z
 flowchart LR
   subgraph WA["Woopec.Graphics.Avalonia"]
     Frontend["Frontend"]
-    MainView["MainView"]
     WoopecGraphicsComponent["WoopecGraphicsComponent"]
     WoopecCanvas["Canvas (_canvasForWoopec)"]
-    AvaloniaScreenObjectWriter["AvaloniaScreenObjectWriter"]
+    AvaloniaScreenObjectWriter["ScreenObjectWriter"]
     CanvasLines["CanvasLines"]
   end
   subgraph WInt["Woopec.Graphics.Internal"]
-    ScreenObjectConsumer["Graphics.Internal.Frontend.ScreenObjectConsumer"]
-    IScreenObjectWriter["Graphics.Internal.Frontend.IScreenObjectWriter"]
-    IScreenResultProducer["Graphics.Internal.Frontend.IScreenResultProducer"]
-    Communication["Graphics.Internal.Communication"]
+    ScreenObjectConsumer["ScreenObjectConsumer"]
+    IScreenObjectWriter["IScreenObjectWriter"]
+    IScreenResultProducer["IScreenResultProducer"]
+    Communication["Communication"]
   end
-  Frontend -->|creates MainWindow with| MainView
-  MainView -->|contains| WoopecGraphicsComponent
+  Frontend -->|creates MainWindow with MainView| WoopecGraphicsComponent
   WoopecGraphicsComponent -->|contains| WoopecCanvas
   WoopecGraphicsComponent -->|creates and passes Canvas to| AvaloniaScreenObjectWriter
-  AvaloniaScreenObjectWriter -->|adds/removes Avalonia-Line objects from CanvasLines to Children of| WoopecCanvas
-  WoopecGraphicsComponent -.->|creates and calls StartProgram and ConsumeNextScreenObjectAsync| Communication
-  WoopecGraphicsComponent -.->|ConsumeNextScreenObjectAsync calls HandleNextScreenObjectAsync| ScreenObjectConsumer
+  AvaloniaScreenObjectWriter -->|adds/removes Line objects| WoopecCanvas
+  WoopecGraphicsComponent -.->|creates, starts program, consume loop| Communication
+  WoopecGraphicsComponent -.->|ConsumeNextScreenObjectAsync| ScreenObjectConsumer
   AvaloniaScreenObjectWriter -.->|implements| IScreenObjectWriter
   AvaloniaScreenObjectWriter -->|contains| CanvasLines
-  AvaloniaScreenObjectWriter -.->|AnimationTask completed, raises OnAnimationIsFinished, wired to AnimationOfGroupIsFinished| ScreenObjectConsumer
+  AvaloniaScreenObjectWriter -.->|AnimationTask done, OnAnimationIsFinished → AnimationOfGroupIsFinished| ScreenObjectConsumer
   AvaloniaScreenObjectWriter -.->|receives via SetScreenResultProducer| IScreenResultProducer
   style WA fill:#dbeafe,stroke:#2563eb,stroke-width:2px
   style WInt fill:#f3f4f6,stroke:#6b7280,stroke-width:2px,stroke-dasharray:5 5
   classDef ownProject fill:#bfdbfe,stroke:#1d4ed8,color:#000
   classDef externalProject fill:#e5e7eb,stroke:#4b5563,color:#000,stroke-dasharray:5 5
-  class Frontend,MainView,WoopecGraphicsComponent,WoopecCanvas,AvaloniaScreenObjectWriter,CanvasLines ownProject
+  class Frontend,WoopecGraphicsComponent,WoopecCanvas,AvaloniaScreenObjectWriter,CanvasLines ownProject
   class ScreenObjectConsumer,IScreenObjectWriter,IScreenResultProducer,Communication externalProject
 ```
 
