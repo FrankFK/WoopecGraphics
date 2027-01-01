@@ -66,7 +66,22 @@ namespace Woopec.Graphics.Avalonia
 
         public void UpdateWithAnimation(ScreenObject screenObject)
         {
-            throw new NotImplementedException();
+            if (!screenObject.HasAnimations)
+                // The screenObject only has waited for other animations to be finished. But it has no animations itself.
+                // We can handle it with a normal Update:
+                Update(screenObject);
+            else
+            {
+                CanvasChildrenChange result;
+                if (screenObject is ScreenLine)
+                    result = _canvasLines.UpdateWithAnimation(screenObject as ScreenLine, OnAnimationIsFinished);
+                else if (screenObject is ScreenFigure)
+                    throw new NotImplementedException("UpdateWithAnimation ScreenFigure");
+                else
+                    throw new ArgumentOutOfRangeException(nameof(screenObject), "Parameter has wrong type");
+
+                UpdateCanvasChildren(result);
+            }
         }
         #endregion
 

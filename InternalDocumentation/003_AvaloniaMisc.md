@@ -30,24 +30,25 @@ Nächste Ziele:
 
 * Animation
 
+  * Ausprobiert habe ich das in C:\Users\frank\source\repos\simple-graphics-for-csharp-beginners\AvaloniaTestConsole\Views\MainView.axaml.cs
   * Linien-Endpoint kann man mit Keyframe Animation animieren:
   * ```xml
-            <Line StartPoint="0,0" EndPoint="30,115" Stroke="Red" StrokeThickness="1">
-                <Line.Styles>
-                    <Style Selector="Line">
-                        <Style.Animations>
-                            <Animation Duration="0:0:3">
-                                <KeyFrame Cue="0%">
-                                    <Setter Property="EndPoint" Value="0,0"></Setter>
-                                </KeyFrame>
-                                <KeyFrame Cue="100%">
-                                    <Setter Property="EndPoint" Value="30,115"></Setter>
-                                </KeyFrame>
-                            </Animation>
-                        </Style.Animations>
-                    </Style>
-                </Line.Styles>
-            </Line>
+        <Line StartPoint="0,0" EndPoint="30,115" Stroke="Red" StrokeThickness="1">
+            <Line.Styles>
+                <Style Selector="Line">
+                    <Style.Animations>
+                        <Animation Duration="0:0:3">
+                            <KeyFrame Cue="0%">
+                                <Setter Property="EndPoint" Value="0,0"></Setter>
+                            </KeyFrame>
+                            <KeyFrame Cue="100%">
+                                <Setter Property="EndPoint" Value="30,115"></Setter>
+                            </KeyFrame>
+                        </Animation>
+                    </Style.Animations>
+                </Style>
+            </Line.Styles>
+        </Line>
     ```
   * Einen Path verschieben oder rotieren mit einer Animation
   * Ich muss wissen, wann die Animation beendet ist
@@ -82,7 +83,7 @@ Nächste Ziele:
       ```
 
       In dieser Variante geht massiv etwas schief. Das Rechteck wird gar nicht angezeigt und erst recht nicht animiert.
-    
+
     * **Status** Es funktioniert jetzt, geholfen haben mir dabei auch die UnitTests aus dem Avalonia Projekt.
 
 * Animierte Linie (entspricht turle.forward) zeichnen, analog zu C:\Users\frank\source\repos\simple-graphics-for-csharp-beginners\TurtleWpf\CanvasLines.cs

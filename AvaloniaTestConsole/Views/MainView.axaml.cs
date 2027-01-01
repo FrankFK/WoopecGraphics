@@ -169,9 +169,9 @@ public partial class MainView : UserControl
         line.Stroke = new SolidColorBrush(Color.FromRgb(255, 0, 0));
         line.StrokeThickness = 1;
 
-        var animation = new Animation();
-        animation.Duration = TimeSpan.FromSeconds(6);
-        animation.FillMode = FillMode.Forward;
+        var avaloniaAnimation = new Animation();
+        avaloniaAnimation.Duration = TimeSpan.FromSeconds(6);
+        avaloniaAnimation.FillMode = FillMode.Forward;
 
         var keyFrame1 = new KeyFrame();
         var setter1 = new Setter();
@@ -186,13 +186,13 @@ public partial class MainView : UserControl
         setter2.Value = line.EndPoint;
         keyFrame2.Setters.Add(setter2);
 
-        animation.Children.Add(keyFrame1);
-        animation.Children.Add(keyFrame2);
+        avaloniaAnimation.Children.Add(keyFrame1);
+        avaloniaAnimation.Children.Add(keyFrame2);
 
-        animation.Easing = new MyEasing("line1");
+        avaloniaAnimation.Easing = new MyEasing("line1");
 
         var style = new Style(x => x.OfType<Line>());   // Idea from  repos\Avalonia\tests\Avalonia.Base.UnitTests\Styling\StyleTests.cs
-        style.Animations.Add(animation);
+        style.Animations.Add(avaloniaAnimation);
         line.Styles.Add(style);
 
         canvas.Children.Add(line);

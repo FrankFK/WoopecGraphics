@@ -15,7 +15,7 @@ namespace UsingAvaloniaProject
             Console.WriteLine("Konsolenausgabe geht jetzt auch, weil Konsolenprogramm");
             var pen = new Pen();
             pen.Color = Colors.Black;
-            pen.Speed = Speeds.Fastest;
+            pen.Speed = Speeds.Slowest;
             pen.IsDown = true;
             pen.Move(100);
             pen.Color = Colors.Red;
